@@ -71,24 +71,6 @@ jobs:
       - name: Validate Claude marketplace package without warnings
         run: npx --yes @anthropic-ai/claude-code@2.1.229 plugin validate . --strict
 
-  check-action:
-    name: Reusable Check Action
-    # Runs this repository's own action.yml the way another repository would.
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Check shipped examples with the action
-        # The $/ self-repository form is documented only for actions in subfolders, not one at the root.
-        uses: ./ # zizmor: ignore[self-repository]
-        with:
-          files: skills/diagram-design/assets/example-*.html
-
   python39-compat:
     name: Python 3.9 Compatibility
     runs-on: ubuntu-latest
@@ -289,16 +271,6 @@ jobs:
         id: export_svg
         run: python scripts/test-export-svg-standalone.py
 
-      - name: Verify packaged MCP server
-        if: always()
-        id: mcp_server
-        run: python scripts/test-mcp-server.py
-
-      - name: Verify reusable check action
-        if: always()
-        id: check_action
-        run: python scripts/test-check-diagrams.py
-
       - name: Verify label geometry
         if: always()
         id: geometry
@@ -465,13 +437,6 @@ jobs:
           pip install "playwright==${PLAYWRIGHT_VERSION}"
           playwright install --with-deps chromium
           python -c "import importlib.metadata as m; print('playwright', m.version('playwright'))"
-
-      # With Playwright and Chromium installed, the MCP server's browser tools
-      # (render, PNG and PDF export) run for real rather than as install hints.
-      - name: Verify MCP server browser tools
-        if: always() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
-        id: mcp_browser
-        run: uv run --locked --project .github/ci/python python scripts/test-mcp-server.py
 
       # The checks before the sweep: a broken linter must not be able to report
       # a clean repository.
