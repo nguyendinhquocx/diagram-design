@@ -266,6 +266,11 @@ jobs:
         id: self_check
         run: python scripts/test-self-check.py
 
+      - name: Verify packaged issue drafter
+        if: always()
+        id: report_issue
+        run: python scripts/test-report-issue.py
+
       - name: Verify standalone SVG export (CSS carry + defs IDs)
         if: always()
         id: export_svg
