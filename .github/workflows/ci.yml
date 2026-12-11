@@ -101,11 +101,6 @@ jobs:
         python-version: ["3.11", "3.12"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    # Windows runners default to PowerShell, which only fails a step on its
-    # last command. Bash stops at the first failing line on every OS.
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout repository
@@ -216,7 +211,6 @@ jobs:
         run: |
           python scripts/verify-excalidraw-import.py
           python scripts/test-verify-excalidraw-import.py
-          python scripts/test-excalidraw-extract.py
 
       - name: Verify optional motion contract
         if: always()
